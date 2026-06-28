@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海康监控</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Hikvision RTSP</p>
+                <h1>海康监控</h1>
+            </div>
+            <div class="top-actions">
+                {% if camera_web_url %}
+                <a id="cameraWebLink" class="secondary" href="{{ camera_web_url }}" target="_blank" rel="noreferrer">海康后台</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <section
+            class="monitor"
+            data-has-rtsp="{{ '1' if has_rtsp_url else '0' }}"
+            data-camera-ip="{{ camera_ip }}"
+            data-active-camera-id="{{ active_camera_id }}"
+            data-yolo="{{ '1' if yolo_enabled else '0' }}"
+        >
+            <div class="video-grid">
+                <article class="feed">
+                    <div class="feed-head">
+                        <div>
+                            <strong>原始画面</strong>
+                            <span>Streaming/Channels/102</span>
+                        </div>
+                        <em id="rawChip">待连接</em>
+                    </div>
+                    <div class="viewport">
+                        <img id="rawStream" alt="监控原始画面">
+                        <div class="placeholder" id="rawPlaceholder">点击开始后显示监控画面</div>
+                    </div>
+                </article>
+
+                <article class="feed">
+                    <div class="feed-head">
+                        <div>
+                            <strong>检测画面</strong>
+                            <span>YOLO Overlay</span>
+                        </div>
+                        <em id="detectChip">未开启</em>
+                    </div>
+                    <div class="viewport">
+                        <img id="detectStream" alt="监控检测画面">
+                        <div class="placeholder" id="detectPlaceholder">开启检测后显示框选结果</div>
+                    </div>
+                </article>
+            </div>
+
+            <section class="camera-panel">
+                <div class="panel-head">
+                    <div>
+                        <strong>监控列表</strong>
+                        <span>选择一个摄像头作为当前预览</span>
+                    </div>
+                </div>
+                <div class="camera-list" id="cameraList"></div>
+                <div class="add-camera">
+                    <label>
+                        <span>名称</span>
+                        <input id="newCameraNameInput" placeholder="例如 大门">
+                    </label>
+                    <label>
+                        <span>新增 IP</span>
+                        <input id="newCameraIpInput" placeholder="例如 192.168.31.239" inputmode="decimal">
+                    </label>
+                    <button id="addCameraButton" class="secondary" type="button">添加监控</button>
+                </div>
+            </section>
+
+            <div class="controls">
+                <label>
+                    <span>监控源</span>
+                    <input id="sourceInput" value="{{ camera_ip or '未配置' }} / Channel 102" readonly>
+                </label>
+                <label>
+                    <span>摄像头 IP</span>
+                    <input id="cameraIpInput" value="{{ camera_ip }}" placeholder="例如 192.168.31.238" inputmode="decimal">
+                </label>
+                <div class="buttons">
+                    <button id="saveIpButton" class="secondary" type="button">应用 IP</button>
+                    <button id="startButton" type="button">开始</button>
+                    <button id="detectButton" class="secondary" type="button" disabled>开启检测</button>
+                    <button id="targetButton" class="secondary" type="button" disabled>切换车辆</button>
+                    <button id="stopButton" class="danger" type="button" disabled>停止</button>
+                </div>
+            </div>
+
+            <aside class="status-panel">
+                <div>
+                    <span class="dot idle" id="statusDot"></span>
+                    <strong id="statusText">就绪</strong>
+                    <p id="hint">后端直接连接 RTSP，不需要浏览器摄像头权限。</p>
+                </div>
+                <div class="counter">
+                    <span id="countLabel">当前人数</span>
+                    <strong id="countValue">0</strong>
+                </div>
+                <p class="meta" id="meta">尚未开始实时预览</p>
+            </aside>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script>
+        window.INITIAL_CAMERAS = {{ cameras | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
